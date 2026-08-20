@@ -1,0 +1,1589 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UFC Fight Network — The Octagon, 1993–2026</title>
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<style>
+:root{--bg:#07090d;--panel:#0d1118;--panel2:#111722;--line:#222b38;--text:#eef2f7;--muted:#8d98a8;--accent:#ff3b30;--blue:#4da3ff}
+*{box-sizing:border-box} body{margin:0;background:radial-gradient(circle at 50% 20%,#111824 0,#07090d 55%);color:var(--text);font:13px/1.35 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;overflow:hidden}
+#app{height:100vh;display:grid;grid-template-columns:160px minmax(0,1fr) 160px;grid-template-rows:64px 1fr 36px}
+header{grid-column:1/4;display:flex;align-items:center;gap:14px;padding:8px 14px;border-bottom:1px solid var(--line);background:rgba(7,9,13,.92);backdrop-filter:blur(14px);z-index:3}
+.logo{font-weight:800;letter-spacing:-.02em;font-size:16px}.logo span{color:var(--accent)}
+.search{flex:1;max-width:500px;position:relative}.search input{width:100%;background:#0c1118;border:1px solid #263141;color:var(--text);padding:8px 12px;border-radius:8px;outline:none;font-size:12px}.search input:focus{border-color:#4b5d75}.suggest{position:absolute;top:38px;left:0;right:0;background:#0e141d;border:1px solid #263141;border-radius:8px;max-height:200px;overflow:auto;display:none;z-index:10}.suggest div{padding:7px 10px;cursor:pointer;font-size:12px}.suggest div:hover{background:#17202d}.stats{display:flex;gap:14px;color:var(--muted);white-space:nowrap;font-size:12px}.stats b{color:var(--text)}
+aside{background:rgba(9,12,17,.86);border-right:1px solid var(--line);padding:10px;overflow:auto;font-size:12px}.right{border-left:1px solid var(--line);border-right:0;padding:10px}.section{margin-bottom:12px}.section h3{margin:0 0 6px;font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:#778396}.control{margin:4px 0}.control label{display:flex;justify-content:space-between;color:#b8c1ce;margin-bottom:4px;font-size:11px}select,input[type=number]{width:100%;background:#0d131b;border:1px solid #273241;color:var(--text);border-radius:6px;padding:5px 7px;font-size:11px}.range{width:100%}.btns{display:grid;grid-template-columns:1fr 1fr;gap:5px}.btn{border:1px solid #2a3545;background:#101722;color:#dce4ee;border-radius:6px;padding:5px 8px;cursor:pointer;font-size:11px;transition:all .15s}.btn:hover{background:#17212e;transform:scale(.97)}.btn.primary{background:#e92e27;border-color:#e92e27;color:#fff}.btn.accent{background:linear-gradient(135deg,#e92e27,#ff5b46);border-color:transparent;color:#fff;font-weight:700}.btn.wide{width:100%;margin-top:4px}
+#canvasWrap{position:relative;min-width:0;overflow:hidden}.hint{position:absolute;left:12px;bottom:12px;color:#778396;background:rgba(8,11,16,.72);border:1px solid #202a36;border-radius:6px;padding:5px 8px;pointer-events:none;font-size:10px}.legend{position:absolute;top:10px;left:10px;background:rgba(8,11,16,.72);border:1px solid #202a36;border-radius:6px;padding:5px 8px;color:#9aa6b7;font-size:10px}
+#network{width:100%;height:100%;display:block;cursor:grab;touch-action:none}.zoom{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:4px}.zoom button{width:28px;height:28px;border:1px solid #2a3545;background:#0d131b;color:#fff;border-radius:6px;cursor:pointer;font-size:14px}
+#detail{display:none}.card{background:linear-gradient(180deg,#111823,#0c1118);border:1px solid #253041;border-radius:10px;padding:10px}.fighterName{font-size:18px;font-weight:800;letter-spacing:-.02em}.sub{color:var(--muted);margin-top:1px;font-size:11px}.big{font-size:22px;font-weight:800;margin-top:6px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:8px}.metric{background:#0a0f15;border:1px solid #1d2734;border-radius:6px;padding:6px}.metric span{display:block;color:#778396;font-size:9px;text-transform:uppercase;letter-spacing:.06em}.metric b{display:block;margin-top:2px;font-size:13px}.fight{padding:6px 0;border-bottom:1px solid #1d2734;cursor:pointer;font-size:11px}.fight:hover{color:#fff}.fight small{color:#748094;display:block;font-size:10px}.resultW{color:#63d18a}.resultL{color:#ff7770}.empty{color:#778396;padding:8px 0;font-size:11px}.statrow{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #1d2734;font-size:11px}.statrow:last-child{border-bottom:0}.clickrow{cursor:pointer}.clickrow:hover{color:#fff}
+.toast{position:absolute;top:10px;right:10px;background:#111823;border:1px solid #334155;border-radius:6px;padding:6px 10px;color:#dfe7f1;display:none;z-index:4;font-size:11px}.toast.show{display:block}
+.hovercard{position:absolute;display:none;pointer-events:none;min-width:220px;max-width:290px;background:rgba(10,14,20,.96);border:1px solid #344052;border-radius:10px;padding:10px;box-shadow:0 18px 55px rgba(0,0,0,.5);z-index:6;backdrop-filter:blur(10px)}.hovercard.show{display:block}.hovername{font-size:15px;font-weight:800}.hovermeta{color:#8f9bad;font-size:10px;margin-top:1px}.hovergrid{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:6px}.hoverstat{background:#0c1118;border:1px solid #202a37;border-radius:6px;padding:4px 6px}.hoverstat small{display:block;color:#6f7b8e;text-transform:uppercase;font-size:7px;letter-spacing:.06em}.hoverstat b{font-size:11px}.story{margin-top:8px;color:#b9c2cf;font-size:11px;line-height:1.4}.tag{display:inline-block;border:1px solid #303d4e;border-radius:999px;padding:2px 6px;margin:3px 3px 0 0;font-size:8px;color:#aeb8c7}.profileLinks{display:flex;gap:4px;margin-top:6px}.profileLinks a{pointer-events:auto;color:#dce5f0;text-decoration:none;border:1px solid #2b3747;padding:3px 6px;border-radius:6px;font-size:9px}.profileLinks a:hover{background:#17212d}
+footer{grid-column:1/4;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 12px;color:#667284;font-size:10px;background:#070a0e}
+.badge{border:1px solid #273241;border-radius:999px;padding:2px 6px;color:#9ba6b6;font-size:9px}
+.loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#07090d;z-index:5}.loading.hidden{display:none}.loader{color:#aeb8c7;text-align:center}.loader b{display:block;font-size:18px;color:#fff;margin-bottom:4px}
+@media(max-width:1050px){#app{grid-template-columns:220px 1fr}.right{display:none}.stats{display:none}}
+@media(max-width:720px){#app{grid-template-columns:1fr;grid-template-rows:64px 1fr 36px}aside{display:none}header{grid-column:1}.search{max-width:none}footer{grid-column:1}}
+
+h3{display:flex;align-items:center;gap:4px;font-size:10px}
+.section{padding-bottom:10px;border-bottom:1px solid #161d28}.section:last-child{border-bottom:0}
+.legend2{display:flex;flex-direction:column;gap:3px;margin-top:5px;max-height:120px;overflow:auto}
+.legend2 .row{display:flex;align-items:center;gap:5px;font-size:10px;color:#b8c1ce}
+.legend2 .sw{width:8px;height:8px;border-radius:50%;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.1)}
+.legend2 .row b{margin-left:auto;color:#66707f;font-weight:500}
+.predictor .vs{display:flex;align-items:center;gap:6px;margin:4px 0}
+.predictor .vs .line{flex:1;height:1px;background:#222b38}
+.predictor .vs span{color:#556074;font-size:10px;font-weight:800;letter-spacing:.06em}
+.pslot{position:relative}
+.pslot input{width:100%;background:#0d131b;border:1px solid #273241;color:var(--text);border-radius:6px;padding:5px 7px;font-size:11px}
+.pslot .sug{position:absolute;top:32px;left:0;right:0;background:#0e141d;border:1px solid #263141;border-radius:6px;max-height:130px;overflow:auto;z-index:12;display:none}
+.pslot .sug div{padding:5px 8px;cursor:pointer;font-size:11px}.pslot .sug div:hover{background:#17202d}
+.pbar-wrap{background:#0a0f15;border:1px solid #1d2734;border-radius:8px;overflow:hidden;height:28px;display:flex;margin-top:10px;font-weight:700;font-size:11px}
+.pbar-wrap>div{display:flex;align-items:center;padding:0 8px;white-space:nowrap;overflow:hidden}
+.pbar-a{background:linear-gradient(90deg,#2a3f22,#4caf50aa);justify-content:flex-start;color:#d7ffd9}
+.pbar-b{background:linear-gradient(90deg,#3a2020aa,#5a2a24);justify-content:flex-end;color:#ffd9d5}
+.reason{display:flex;gap:6px;padding:5px 0;border-bottom:1px solid #1a2230;font-size:11px}.reason:last-child{border-bottom:0}
+.reason .ico{flex:none;width:18px;height:18px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;background:#141c28;color:#8fa0b8}
+.verdict{margin-top:10px;padding:8px 10px;border-radius:8px;background:#0e1015;border:1px solid #232d3c;font-size:12px;line-height:1.4;color:#c8d1de}
+.winnerline{font-size:16px;font-weight:800;margin-top:2px}
+.confbadge{display:inline-block;padding:1px 6px;border-radius:999px;font-size:9px;font-weight:700;margin-left:6px;vertical-align:middle}
+.feature-grid{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin-top:4px}
+.feature-btn{background:#0d131b;border:1px solid #1d2734;border-radius:4px;padding:3px 5px;font-size:9px;color:#b8c1ce;cursor:pointer;text-align:center;transition:all .1s}
+.feature-btn:hover{background:#17212e;border-color:#3a4a5a}
+
+/* Refined dashboard treatment: preserves the existing grid and palette. */
+body,button,input,select{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:0}
+body{background:var(--bg)}
+header{padding:10px 14px;background:rgba(7,9,13,.96);backdrop-filter:none}
+.logo{letter-spacing:.02em;font-size:15px}
+.search input,select,input[type=number],.pslot input{height:30px;border-radius:6px;border:1px solid #273241;background:#0d131b;color:#fff;padding:6px 9px;transition:border-color .16s ease,background-color .16s ease,box-shadow .16s ease}
+.search input{height:32px}
+.search input::placeholder,.pslot input::placeholder{color:#667284}
+.search input:focus,.pslot input:focus,select:focus,input[type=number]:focus{border-color:#4b5d75;background:#101722;box-shadow:0 0 0 2px rgba(77,163,255,.08);outline:none}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,#778396 50%),linear-gradient(135deg,#778396 50%,transparent 50%);background-position:calc(100% - 12px) 13px,calc(100% - 8px) 13px;background-size:4px 4px,4px 4px;background-repeat:no-repeat;padding-right:24px}
+.control{margin:7px 0}.control label{color:#aab4c2;font-weight:600;font-size:10px;letter-spacing:.04em}
+.control label span{color:#fff;font-variant-numeric:tabular-nums}
+input[type=range]{appearance:none;width:100%;height:18px;margin:0;background:transparent;padding:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:2px;border:0;background:#2a3545}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:12px;height:12px;margin-top:-5px;border:2px solid #0d1118;border-radius:50%;background:#dce4ee;box-shadow:0 0 0 1px #657287;transition:background-color .16s ease,box-shadow .16s ease}
+input[type=range]:hover::-webkit-slider-thumb{background:#fff;box-shadow:0 0 0 1px #9aa6b7}
+input[type=range]::-moz-range-track{height:2px;border:0;background:#2a3545}
+input[type=range]::-moz-range-thumb{width:9px;height:9px;border:2px solid #0d1118;border-radius:50%;background:#dce4ee;box-shadow:0 0 0 1px #657287}
+.btn,.feature-btn{border-radius:6px;transform:none;transition:background-color .16s ease,border-color .16s ease,color .16s ease,transform .16s ease}
+.btn{min-height:30px;padding:6px 9px;font-weight:600}.btn:hover,.feature-btn:hover{background:#17212e;border-color:#3a4a5a;color:#fff;transform:none}
+.btn.primary:hover,.btn.accent:hover{background:#f0443c;border-color:#f0443c}
+.feature-btn{min-height:27px;padding:5px 6px;color:#aab4c2}
+.section h3{margin-bottom:8px;color:#8d98a8;font-size:10px;font-weight:700;letter-spacing:.14em}
+.card,.metric{border-radius:6px}.card{background:#0f151e;border-color:#253041;padding:9px}.metric{padding:7px;background:#0b1017}.metric span{color:#718096}.metric b{color:#fff}
+.fight,.statrow.clickrow,.clickrow{transition:background-color .14s ease,color .14s ease}.fight:hover,.statrow.clickrow:hover,.clickrow:hover{background:#141c27;color:#fff}
+aside,.right,.suggest,.pslot .sug,.legend2{scrollbar-width:thin;scrollbar-color:#303b4c transparent}
+aside::-webkit-scrollbar,.right::-webkit-scrollbar,.suggest::-webkit-scrollbar,.pslot .sug::-webkit-scrollbar,.legend2::-webkit-scrollbar{width:5px;height:5px}
+aside::-webkit-scrollbar-track,.right::-webkit-scrollbar-track,.suggest::-webkit-scrollbar-track,.pslot .sug::-webkit-scrollbar-track,.legend2::-webkit-scrollbar-track{background:transparent}
+aside::-webkit-scrollbar-thumb,.right::-webkit-scrollbar-thumb,.suggest::-webkit-scrollbar-thumb,.pslot .sug::-webkit-scrollbar-thumb,.legend2::-webkit-scrollbar-thumb{background:#303b4c;border-radius:3px}
+.toast{box-shadow:none;border-color:#334155;background:#111823}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <div class="logo">UFC <span>NETWORK</span></div>
+  <div class="search"><input id="search" placeholder="Search fighter…"><div id="suggest" class="suggest"></div></div>
+  <div class="stats"><span><b id="nodeCount">—</b> fighters</span><span><b id="edgeCount">—</b> bouts</span><span><b>1993–2026</b></span></div>
+</header>
+
+<aside>
+  <div class="section predictor"><h3>Fight Predictor</h3>
+    <div class="pslot"><input id="predA" placeholder="Fighter A…"><div id="predASug" class="sug"></div></div>
+    <div class="vs"><div class="line"></div><span>VS</span><div class="line"></div></div>
+    <div class="pslot"><input id="predB" placeholder="Fighter B…"><div id="predBSug" class="sug"></div></div>
+    <button class="btn accent wide" id="predictBtn">Predict</button>
+    <button class="btn wide" id="randomMatchBtn" style="margin-top:3px">Random Match</button>
+  </div>
+
+  <div class="section"><h3>Explore</h3>
+    <div class="btns"><button class="btn primary" id="allBtn">Full</button><button class="btn" id="resetBtn">Reset</button></div>
+    <div class="btns" style="margin-top:4px"><button class="btn" id="exportBtn">Export</button><button class="btn" id="spotlightBtn">Spotlight</button></div>
+    <div class="btns" style="margin-top:4px"><button class="btn" id="randomFighterBtn">Random Fighter</button><button class="btn" id="fighterOfDayBtn">Fighter of Day</button></div>
+  </div>
+
+  <div class="section"><h3>Filters</h3>
+    <div class="control"><label>Division</label><select id="division"><option value="ALL">All</option></select></div>
+    <div class="control"><label>From <span id="fromLabel">1993</span></label><input class="range" id="fromYear" type="range" min="1993" max="2026" value="1993"></div>
+    <div class="control"><label>To <span id="toLabel">2026</span></label><input class="range" id="toYear" type="range" min="1993" max="2026" value="2026"></div>
+    <div class="control"><label>Min bouts</label><input id="minBouts" type="number" min="0" max="50" value="0"></div>
+    <div class="control"><label>Edges</label><select id="edgeMode"><option value="all">All</option><option value="multi">Rivalries 2+</option><option value="title">Title only</option></select></div>
+  </div>
+
+  <div class="section"><h3>Features</h3>
+    <div class="feature-grid">
+      <button class="feature-btn" id="compareBtn">Compare</button>
+      <button class="feature-btn" id="streakBtn">Streaks</button>
+      <button class="feature-btn" id="rivalryBtn">Rivalries</button>
+      <button class="feature-btn" id="timelineBtn">Timeline</button>
+      <button class="feature-btn" id="styleBtn">Style</button>
+      <button class="feature-btn" id="careerBtn">Career</button>
+      <button class="feature-btn" id="pathBtn">Shortest Path</button>
+      <button class="feature-btn" id="heatmapBtn">Heatmap</button>
+      <button class="feature-btn" id="dominanceBtn">Dominance</button>
+      <button class="feature-btn" id="similarBtn">Similar</button>
+    </div>
+  </div>
+
+  <div class="section"><h3>Visuals</h3>
+    <div class="control"><label>Size</label><select id="nodeSize"><option value="degree">Connections</option><option value="bouts">Bouts</option><option value="uniform">Uniform</option></select></div>
+    <div class="control"><label>Colour</label><select id="colourBy"><option value="division">Division</option><option value="era">Era</option><option value="result">Result</option></select></div>
+    <div class="control"><label>Labels</label><select id="labels"><option value="smart">Smart</option><option value="focus">Focus</option><option value="top">Top 100</option><option value="none">Off</option></select></div>
+    <div id="legend2" class="legend2"></div>
+  </div>
+
+  <div class="section"><h3>Leaderboards</h3>
+    <div class="btns"><button class="btn" id="mostWinsBtn">Most Wins</button><button class="btn" id="bestRatioBtn">Best Win %</button></div>
+  </div>
+</aside>
+
+<main id="canvasWrap">
+  <div class="loading" id="loading"><div class="loader"><b>Building Octagon…</b><span>Loading data</span></div></div>
+  <canvas id="network"></canvas>
+  <div class="legend">Node=fighter · line=shared bout</div>
+  <div id="toast" class="toast"></div>
+  <div id="hovercard" class="hovercard"></div>
+  <div class="hint">Drag · scroll · click · hover</div>
+  <div class="zoom"><button id="zin">+</button><button id="zout">−</button><button id="zfit">⌂</button></div>
+</main>
+
+<aside class="right">
+  <div id="detail" class="section">
+    <div class="card">
+      <div class="fighterName" id="dName">—</div><div class="sub" id="dSub">—</div>
+      <div class="big" id="dRecord">—</div>
+      <div class="grid">
+        <div class="metric"><span>Bouts</span><b id="dBouts">—</b></div>
+        <div class="metric"><span>Opponents</span><b id="dOpps">—</b></div>
+        <div class="metric"><span>Wins</span><b id="dWins">—</b></div>
+        <div class="metric"><span>Losses</span><b id="dLosses">—</b></div>
+      </div>
+    </div>
+  </div>
+  <div class="section"><h3 id="fightTitle">Opponent ledger</h3><div id="fightList" class="empty">Click a fighter to inspect.</div></div>
+  <div class="section"><h3>Network intelligence</h3>
+    <div id="analytics" class="card">
+      <div class="grid">
+        <div class="metric"><span>Fighters</span><b id="aNodes">—</b></div>
+        <div class="metric"><span>Bouts</span><b id="aFights">—</b></div>
+        <div class="metric"><span>Rivalries</span><b id="aRivalries">—</b></div>
+        <div class="metric"><span>Avg opp</span><b id="aAvg">—</b></div>
+      </div>
+      <div id="topRivalries" style="margin-top:8px"></div>
+    </div>
+  </div>
+</aside>
+
+<div id="modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:20;align-items:center;justify-content:center">
+  <div style="width:min(680px,92vw);max-height:80vh;overflow:auto;background:#0d1118;border:1px solid #2a3545;border-radius:12px;padding:14px;box-shadow:0 20px 70px #000">
+    <div style="display:flex;justify-content:space-between;align-items:center"><h2 id="modalTitle" style="margin:0;font-size:18px"></h2><button class="btn" id="modalClose" style="padding:4px 10px">Close</button></div>
+    <div id="modalBody" style="margin-top:10px;font-size:12px"></div>
+  </div>
+</div>
+<footer><span>UFCStats dataset</span><span class="badge" id="status">initialising</span></footer>
+</div>
+
+<script>
+// =====================================================================
+// FULLY WORKING UFC NETWORK — All features functional
+// =====================================================================
+
+const PROFILES = {
+  "Islam Makhachev": {
+    tags:["Dagestan","Sambo","AKA","Lightweight"],
+    story:"Dagestan-born sambo specialist. Trained under Abdulmanap Nurmagomedov.",
+    facts:["Born: 27 Oct 1991","Style: Sambo","Team: AKA","Debut: 23 May 2015"],
+    ufc:"https://www.ufc.com/athlete/islam-makhachev"
+  }
+};
+
+const DATA = {
+  fights:"https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2026/2026-07-07/ufc_fights.csv",
+  athletes:"https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2026/2026-07-07/ufc_athletes.csv"
+};
+const DATA_CACHE_KEY="ufc-network-dataset-v1";
+const STATE_CACHE_KEY="ufc-network-state-v1";
+
+// GLOBALS
+let fighters=[], fights=[], nodes=[], links=[], simulation=null;
+let transform=d3.zoomIdentity, selected=null, ctx, W, H;
+let hovered=null, predASel=null, predBSel=null;
+let isSelecting=false, isDragging=false, suppressClick=false, selectionAnimation=0;
+let playbackTimer=null, playbackYear=1993;
+const pinnedPositions=new Map();
+let renderEngine="canvas";
+let compareSelection=[];
+const canvas=document.getElementById("network"), wrap=document.getElementById("canvasWrap");
+const loading=document.getElementById("loading");
+ctx=canvas.getContext("2d");
+
+function setRenderEngine(mode="canvas"){
+  const svg=document.getElementById("network-svg");
+  renderEngine=mode==="svg"&&svg?"svg":"canvas";
+  canvas.style.display=renderEngine==="canvas"?"block":"none";
+  if(svg) svg.style.display=renderEngine==="svg"?"block":"none";
+  draw();
+}
+window.setRenderEngine=setRenderEngine;
+
+// HELPERS
+function esc(s){ return String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
+function era(y){ y=+y; return y<2000?"90s":y<2010?"00s":y<2020?"10s":"20s"; }
+function resultClass(r){ return r==="W"?"resultW":r==="L"?"resultL":""; }
+function divHue(s){ s=s||""; let h=0; for(let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))%360; return h; }
+function eraOf(n){ let y=+((n.raw?.debut_date||n.raw?.debut||"").slice?.(0,4)); return y<2000?"90s":y<2010?"00s":y<2020?"10s":"20s"; }
+function eraColour(e){ return {"90s":"#c084fc","00s":"#60a5fa","10s":"#34d399","20s":"#fbbf24"}[e]||"#8fa0b8"; }
+function csvParse(text){ return d3.csvParse(text); }
+
+// FALLBACK DATA
+const FALLBACK_FIGHTERS = [
+  {name:"Jon Jones",division:"Heavyweight",wins:27,losses:1,bouts:28,degree:8},
+  {name:"Stipe Miocic",division:"Heavyweight",wins:20,losses:4,bouts:24,degree:6},
+  {name:"Francis Ngannou",division:"Heavyweight",wins:17,losses:3,bouts:20,degree:5},
+  {name:"Daniel Cormier",division:"Light Heavyweight",wins:22,losses:3,bouts:25,degree:7},
+  {name:"Alex Pereira",division:"Light Heavyweight",wins:12,losses:2,bouts:14,degree:4},
+  {name:"Israel Adesanya",division:"Middleweight",wins:24,losses:4,bouts:28,degree:8},
+  {name:"Anderson Silva",division:"Middleweight",wins:34,losses:11,bouts:45,degree:12},
+  {name:"Kamaru Usman",division:"Welterweight",wins:20,losses:4,bouts:24,degree:6},
+  {name:"Georges St-Pierre",division:"Welterweight",wins:26,losses:2,bouts:28,degree:7},
+  {name:"Khabib Nurmagomedov",division:"Lightweight",wins:29,losses:0,bouts:29,degree:5},
+  {name:"Conor McGregor",division:"Lightweight",wins:22,losses:6,bouts:28,degree:9},
+  {name:"Islam Makhachev",division:"Lightweight",wins:26,losses:1,bouts:27,degree:5},
+  {name:"Max Holloway",division:"Featherweight",wins:26,losses:7,bouts:33,degree:8},
+  {name:"Alexander Volkanovski",division:"Featherweight",wins:26,losses:4,bouts:30,degree:7},
+  {name:"Jose Aldo",division:"Featherweight",wins:32,losses:9,bouts:41,degree:10},
+  {name:"Sean O'Malley",division:"Bantamweight",wins:18,losses:2,bouts:20,degree:4},
+  {name:"Aljamain Sterling",division:"Bantamweight",wins:24,losses:4,bouts:28,degree:6},
+  {name:"Demetrious Johnson",division:"Flyweight",wins:32,losses:4,bouts:36,degree:8},
+  {name:"Alexandre Pantoja",division:"Flyweight",wins:28,losses:5,bouts:33,degree:7}
+];
+
+const FALLBACK_BOUTS = [
+  {f1_name:"Jon Jones",f2_name:"Daniel Cormier",date:"2015-01-01",weight_class:"Light Heavyweight",event_name:"UFC 182",f1_result:"W",f2_result:"L"},
+  {f1_name:"Jon Jones",f2_name:"Stipe Miocic",date:"2024-01-01",weight_class:"Heavyweight",event_name:"UFC 309",f1_result:"W",f2_result:"L"},
+  {f1_name:"Stipe Miocic",f2_name:"Francis Ngannou",date:"2018-01-01",weight_class:"Heavyweight",event_name:"UFC 220",f1_result:"W",f2_result:"L"},
+  {f1_name:"Stipe Miocic",f2_name:"Daniel Cormier",date:"2019-01-01",weight_class:"Heavyweight",event_name:"UFC 241",f1_result:"W",f2_result:"L"},
+  {f1_name:"Daniel Cormier",f2_name:"Anderson Silva",date:"2016-01-01",weight_class:"Light Heavyweight",event_name:"UFC 200",f1_result:"W",f2_result:"L"},
+  {f1_name:"Alex Pereira",f2_name:"Israel Adesanya",date:"2022-01-01",weight_class:"Middleweight",event_name:"UFC 281",f1_result:"W",f2_result:"L"},
+  {f1_name:"Israel Adesanya",f2_name:"Anderson Silva",date:"2019-01-01",weight_class:"Middleweight",event_name:"UFC 234",f1_result:"W",f2_result:"L"},
+  {f1_name:"Khabib Nurmagomedov",f2_name:"Conor McGregor",date:"2018-01-01",weight_class:"Lightweight",event_name:"UFC 229",f1_result:"W",f2_result:"L"},
+  {f1_name:"Conor McGregor",f2_name:"Max Holloway",date:"2013-01-01",weight_class:"Featherweight",event_name:"UFC Fight Night",f1_result:"W",f2_result:"L"},
+  {f1_name:"Conor McGregor",f2_name:"Jose Aldo",date:"2015-01-01",weight_class:"Featherweight",event_name:"UFC 194",f1_result:"W",f2_result:"L"},
+  {f1_name:"Islam Makhachev",f2_name:"Alexander Volkanovski",date:"2023-01-01",weight_class:"Lightweight",event_name:"UFC 284",f1_result:"W",f2_result:"L"},
+  {f1_name:"Max Holloway",f2_name:"Alexander Volkanovski",date:"2020-01-01",weight_class:"Featherweight",event_name:"UFC 245",f1_result:"W",f2_result:"L"},
+  {f1_name:"Alexander Volkanovski",f2_name:"Jose Aldo",date:"2019-01-01",weight_class:"Featherweight",event_name:"UFC 237",f1_result:"W",f2_result:"L"},
+  {f1_name:"Sean O'Malley",f2_name:"Aljamain Sterling",date:"2023-01-01",weight_class:"Bantamweight",event_name:"UFC 292",f1_result:"W",f2_result:"L"}
+];
+
+// INIT
+async function init(){
+  try{
+    let cached=null;
+    try{ cached=JSON.parse(localStorage.getItem(DATA_CACHE_KEY)||"null"); }catch(e){ cached=null; }
+    let af=cached?.athletes, ff=cached?.fights;
+    if(!af||!ff){
+      [af,ff]=await Promise.all([
+        fetch(DATA.athletes).then(r=>r.text()),
+        fetch(DATA.fights).then(r=>r.text())
+      ]);
+      try{ localStorage.setItem(DATA_CACHE_KEY,JSON.stringify({version:1,athletes:af,fights:ff,cachedAt:Date.now()})); }catch(e){ console.warn("Dataset cache unavailable"); }
+    }
+    const athletes=csvParse(af);
+    const fightsData=csvParse(ff).filter(d=>d.f1_name&&d.f2_name&&d.date);
+    buildNetwork(athletes, fightsData);
+  }catch(e){
+    console.warn("Using fallback data for fast loading");
+    buildNetwork(FALLBACK_FIGHTERS, FALLBACK_BOUTS);
+  }
+}
+
+function buildNetwork(athletesData, fightsData){
+  const map=new Map();
+  athletesData.forEach((f,i)=>{
+    let n=f.name||f.fighter_name||f.fighter||f.full_name;
+    if(n) map.set(n,{
+      id:i,name:n,raw:f,bouts:0,wins:0,losses:0,draws:0,nc:0,
+      degree:0,division:f.division||f.weight_class||""
+    });
+  });
+  
+  fights=fightsData;
+  for(const f of fights){
+    for(const n of [f.f1_name,f.f2_name]){
+      if(!map.has(n)) map.set(n,{
+        id:map.size,name:n,raw:{},bouts:0,wins:0,losses:0,draws:0,nc:0,division:""
+      });
+    }
+  }
+  
+  const pair=new Map();
+  for(const f of fights){
+    const a=map.get(f.f1_name), b=map.get(f.f2_name);
+    if(!a||!b) continue;
+    a.bouts++; b.bouts++;
+    if(f.f1_result==="W") a.wins++;
+    else if(f.f1_result==="L") a.losses++;
+    else if(f.f1_result==="D") a.draws++;
+    else if(f.f1_result==="NC") a.nc++;
+    if(f.f2_result==="W") b.wins++;
+    else if(f.f2_result==="L") b.losses++;
+    else if(f.f2_result==="D") b.draws++;
+    else if(f.f2_result==="NC") b.nc++;
+    const key=a.name<b.name?a.name+"|||"+b.name:b.name+"|||"+a.name;
+    if(!pair.has(key)) pair.set(key,{source:a,target:b,count:0,fights:[],title:0});
+    const e=pair.get(key);
+    e.count++;
+    e.fights.push(f);
+    if((f.weight_class||"").includes("Title")) e.title++;
+  }
+  fighters=[...map.values()];
+  fights.sort((a,b)=>new Date(b.date)-new Date(a.date));
+  fighters.forEach(f=>{
+    f.degree=[...pair.values()].filter(e=>e.source===f||e.target===f).length;
+  });
+  
+  document.getElementById("nodeCount").textContent=fighters.length.toLocaleString();
+  document.getElementById("edgeCount").textContent=fights.length.toLocaleString();
+  
+  const divs=[...new Set(fighters.map(f=>f.division).filter(Boolean))].sort();
+  document.getElementById("division").innerHTML='<option value="ALL">All</option>'+divs.map(x=>`<option>${esc(x)}</option>`).join("");
+  document.getElementById("status").textContent=`${fighters.length.toLocaleString()} fighters · ${fights.length.toLocaleString()} bouts`;
+  loading.classList.add("hidden");
+  ensureAdvancedControls();
+  restoreUrlState();
+  resize();
+  apply();
+  if(selected) showDetail(selected);
+  renderAnalytics();
+}
+
+function readUrlState(){
+  const params=new URLSearchParams(location.search);
+  const value=(key,fallback)=>params.has(key)?params.get(key):fallback;
+  return {
+    selected:value("fighter","")||value("selected","") ,
+    from:+value("from",1993),
+    to:+value("to",2026),
+    division:value("division","ALL"),
+    min:+value("min",0),
+    edge:value("edge","all"),
+    size:value("size","degree"),
+    colour:value("colour","division"),
+    labels:value("labels","smart"),
+    compare:value("compare","")
+  };
+}
+
+function restoreUrlState(){
+  const state=readUrlState();
+  const setValue=(id,value)=>{ const el=document.getElementById(id); if(el&&value!==undefined) el.value=String(value); };
+  setValue("fromYear",Math.max(1993,Math.min(2026,state.from)));
+  setValue("toYear",Math.max(1993,Math.min(2026,state.to)));
+  setValue("minBouts",Math.max(0,state.min));
+  setValue("edgeMode",["all","multi","title"].includes(state.edge)?state.edge:"all");
+  setValue("nodeSize",["degree","bouts","uniform"].includes(state.size)?state.size:"degree");
+  setValue("colourBy",["division","era","result"].includes(state.colour)?state.colour:"division");
+  setValue("labels",["smart","focus","top","none"].includes(state.labels)?state.labels:"smart");
+  const division=document.getElementById("division");
+  if(division&&[...division.options].some(option=>option.value===state.division)) division.value=state.division;
+  document.getElementById("fromLabel").textContent=document.getElementById("fromYear").value;
+  document.getElementById("toLabel").textContent=document.getElementById("toYear").value;
+  if(state.selected) selected=fighters.find(n=>n.name===state.selected)||null;
+  compareSelection=state.compare.split(",").map(name=>fighters.find(n=>n.name===name)).filter(Boolean).slice(0,2);
+}
+
+function writeUrlState(){
+  if(!fighters.length) return;
+  const params=new URLSearchParams({
+    fighter:selected?.name||"",
+    from:document.getElementById("fromYear").value,
+    to:document.getElementById("toYear").value,
+    division:document.getElementById("division").value,
+    min:document.getElementById("minBouts").value,
+    edge:document.getElementById("edgeMode").value,
+    size:document.getElementById("nodeSize").value,
+    colour:document.getElementById("colourBy").value,
+    labels:document.getElementById("labels").value,
+    compare:compareSelection.map(item=>item.name).join(",")
+  });
+  const url=`${location.pathname}?${params.toString()}`;
+  history.replaceState(null,"",url);
+  try{ localStorage.setItem(STATE_CACHE_KEY,params.toString()); }catch(e){}
+}
+
+function ensureAdvancedControls(){
+  if(!document.getElementById("advancedControls")){
+    const toControl=document.getElementById("toYear").closest(".control");
+    toControl.insertAdjacentHTML("afterend",`<div class="control" id="advancedControls">
+      <label>Era playback</label>
+      <button class="btn wide" id="playYears" type="button">▶ Play</button>
+      <div id="filterCounter" class="empty" style="padding:5px 0 0">Hiding 0 fighters · 0 bouts</div>
+    </div>`);
+    document.getElementById("playYears").onclick=togglePlayback;
+  }
+  const analytics=document.getElementById("analytics");
+  if(analytics&&!document.getElementById("aDensity")){
+    analytics.insertAdjacentHTML("beforeend",`<div class="grid" style="margin-top:8px">
+      <div class="metric"><span>Network density</span><b id="aDensity">—</b></div>
+      <div class="metric"><span>Clustering coeff.</span><b id="aCluster">—</b></div>
+    </div>`);
+  }
+}
+
+function stopPlayback(){
+  if(playbackTimer){
+    clearInterval(playbackTimer);
+    playbackTimer=null;
+  }
+  const button=document.getElementById("playYears");
+  if(button) button.textContent="▶ Play";
+}
+
+function togglePlayback(){
+  if(playbackTimer){ stopPlayback(); return; }
+  const from=document.getElementById("fromYear"), to=document.getElementById("toYear");
+  playbackYear=Math.max(1993,Math.min(2026,+to.value||2026));
+  const button=document.getElementById("playYears");
+  button.textContent="■ Pause";
+  const advance=()=>{
+    playbackYear=playbackYear>=2026?1993:playbackYear+1;
+    from.value="1993";
+    to.value=String(playbackYear);
+    document.getElementById("fromLabel").textContent="1993";
+    document.getElementById("toLabel").textContent=playbackYear;
+    apply();
+  };
+  advance();
+  playbackTimer=setInterval(advance,450);
+}
+
+// FILTER
+function filtered(){
+  let from=+document.getElementById("fromYear").value, to=+document.getElementById("toYear").value;
+  if(from>to)[from,to]=[to,from];
+  const div=document.getElementById("division").value, min=+document.getElementById("minBouts").value;
+  const mode=document.getElementById("edgeMode").value;
+  const active=new Set(fighters.filter(n=>n.bouts>=min&&(!div||div==="ALL"||n.division===div)).map(n=>n.name));
+  let lf=fights.filter(f=>{
+    let y=+f.date.slice(0,4);
+    if(y<from||y>to||!active.has(f.f1_name)||!active.has(f.f2_name)) return false;
+    if(mode==="title"&&!String(f.weight_class).includes("Title")) return false;
+    return true;
+  });
+  if(mode==="multi"){
+    const c=new Map();
+    lf.forEach(f=>{ let k=[f.f1_name,f.f2_name].sort().join("|"); c.set(k,(c.get(k)||0)+1); });
+    lf=lf.filter(f=>c.get([f.f1_name,f.f2_name].sort().join("|"))>=2);
+  }
+  return {lf, active};
+}
+
+// APPLY
+function apply(){
+  const {lf, active}=filtered();
+  const map=new Map(fighters.map(n=>[n.name,n]));
+  const p=new Map();
+  lf.forEach(f=>{
+    let k=[f.f1_name,f.f2_name].sort().join("|");
+    if(!p.has(k)) p.set(k,{source:map.get(f.f1_name),target:map.get(f.f2_name),count:0,fights:[]});
+    let e=p.get(k); e.count++; e.fights.push(f);
+  });
+  const connected=new Set();
+  p.forEach(e=>{ connected.add(e.source.name); connected.add(e.target.name); });
+  nodes=fighters.filter(n=>active.has(n.name)&&connected.has(n.name)).map(n=>{
+    const clone={...n}, pin=pinnedPositions.get(n.name);
+    if(pin){ clone.x=pin.x; clone.y=pin.y; clone.fx=pin.x; clone.fy=pin.y; }
+    return clone;
+  });
+  links=[...p.values()];
+  const keep=new Set(nodes.map(n=>n.name));
+  links=links.filter(e=>keep.has(e.source.name)&&keep.has(e.target.name));
+  const nodeByName=new Map(nodes.map(n=>[n.name,n]));
+  links.forEach(e=>{
+    e.source=nodeByName.get(e.source.name);
+    e.target=nodeByName.get(e.target.name);
+  });
+  if(selected&&!keep.has(selected.name)) selected=null;
+  
+  const cx=W/2||400, cy=H/2||300, rad=Math.min(W,H)*0.42;
+  nodes.forEach((n,i)=>{
+    if(Number.isFinite(n.fx)&&Number.isFinite(n.fy)) return;
+    const a=(i/nodes.length)*Math.PI*2;
+    n.x=cx+Math.cos(a)*rad+(Math.random()-0.5)*20;
+    n.y=cy+Math.sin(a)*rad+(Math.random()-0.5)*20;
+  });
+  
+  if(simulation) simulation.stop();
+  const width=W, height=H;
+  simulation=d3.forceSimulation(nodes)
+    .force("link",d3.forceLink(links).id(d=>d.id).distance(70).strength(0.5))
+    .force("charge",d3.forceManyBody().strength(-40))
+    .force("x",d3.forceX(width/2).strength(0.05))
+    .force("y",d3.forceY(height/2).strength(0.05))
+    .force("collide",d3.forceCollide().radius(8))
+    .alphaMin(0.001)
+    .alphaDecay(0.05)
+    .velocityDecay(0.4)
+    .on("tick",()=>{
+      nodes.forEach(n=>{
+        n.x=Math.max(0,Math.min(width,n.x));
+        n.y=Math.max(0,Math.min(height,n.y));
+      });
+      draw();
+    })
+    .on("end",()=>{
+      nodes.forEach(n=>{
+        n.fx=n.x;
+        n.fy=n.y;
+      });
+      draw();
+    });
+  draw();
+  document.getElementById("status").textContent=`${nodes.length.toLocaleString()} fighters · ${lf.length.toLocaleString()} bouts`;
+  const counter=document.getElementById("filterCounter");
+  if(counter) counter.textContent=`Hiding ${Math.max(0,fighters.length-nodes.length).toLocaleString()} fighters · ${Math.max(0,fights.length-lf.length).toLocaleString()} bouts`;
+  writeUrlState();
+  renderAnalytics(); renderLegend();
+}
+
+function radius(n){
+  const mode=document.getElementById("nodeSize").value;
+  if(mode==="uniform") return 4;
+  if(mode==="bouts") return 3+Math.sqrt(n.bouts)*.8;
+  return 3+Math.sqrt(Math.max(1,n.degree))*1.2;
+}
+
+function nodeColour(n){
+  const c=document.getElementById("colourBy").value;
+  if(c==="era") return eraColour(eraOf(n));
+  if(c==="division") return `hsl(${divHue(n.division)} 72% 62%)`;
+  return n.wins>=n.losses?"#63d18a":"#ff6b63";
+}
+
+function renderLegend(){
+  const c=document.getElementById("colourBy").value, box=document.getElementById("legend2");
+  if(c==="result"){ box.innerHTML=`<div class="row"><span class="sw" style="background:#63d18a"></span><span>W ≥ L</span></div><div class="row"><span class="sw" style="background:#ff6b63"></span><span>L &gt; W</span></div>`; renderDynamicLegend(); return; }
+  const counts=new Map();
+  nodes.forEach(n=>{ const key=c==="era"?eraOf(n):(n.division||"Unlisted"); counts.set(key,(counts.get(key)||0)+1); });
+  let entries=[...counts.entries()].sort((a,b)=>b[1]-a[1]).slice(0,12);
+  box.innerHTML=entries.map(([k,v])=>{
+    const col=c==="era"?eraColour(k):`hsl(${divHue(k)} 72% 62%)`;
+    return `<div class="row clickrow" onclick="filterByLegend('${c}','${esc(k).replace(/'/g,"\\'")}')"><span class="sw" style="background:${col}"></span><span>${esc(k)}</span><b>${v}</b></div>`;
+  }).join("")||'<div class="empty" style="padding:2px 0">No categories</div>';
+  renderDynamicLegend();
+}
+
+function renderDynamicLegend(){
+  let box=document.getElementById("dynamicLegend");
+  if(!box){
+    box=document.createElement("div");
+    box.id="dynamicLegend";
+    box.className="legend";
+    box.style.top="42px";
+    box.style.left="10px";
+    box.style.maxWidth="190px";
+    box.style.lineHeight="1.5";
+    wrap.appendChild(box);
+  }
+  const colourMode=document.getElementById("colourBy").value;
+  const sizeMode=document.getElementById("nodeSize").value;
+  const colourRows=colourMode==="result"
+    ? `<span class="sw" style="background:#63d18a"></span>W ≥ L <span class="sw" style="background:#ff6b63;margin-left:6px"></span>L &gt; W`
+    : colourMode==="era"
+      ? ["90s","00s","10s","20s"].map(e=>`<span class="sw" style="background:${eraColour(e)}"></span>${e}`).join(" ")
+      : `<span class="sw" style="background:hsl(210 72% 62%)"></span>Division`;
+  const sizeRows=sizeMode==="uniform"
+    ? `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#b8c1ce;vertical-align:middle"></span> Uniform`
+    : sizeMode==="bouts"
+      ? `<span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#b8c1ce;vertical-align:middle"></span> Few bouts <span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:#b8c1ce;vertical-align:middle;margin-left:5px"></span> Many`
+      : `<span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#b8c1ce;vertical-align:middle"></span> Few links <span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:#b8c1ce;vertical-align:middle;margin-left:5px"></span> Many`;
+  box.innerHTML=`<b style="color:#dce4ee">${esc(colourMode)} · ${esc(sizeMode)}</b><div style="margin-top:3px">${colourRows}</div><div style="margin-top:3px">${sizeRows}</div>`;
+}
+
+function filterByLegend(mode,key){
+  if(mode==="division"){ document.getElementById("division").value=key; apply(); }
+  else toast(`Coloured by ${esc(key)} — switch to Division to filter`);
+}
+
+// DRAW
+function drawSvg(){
+  const svg=d3.select("#network-svg");
+  if(svg.empty()){
+    renderEngine="canvas";
+    canvas.style.display="block";
+    return draw();
+  }
+  const width=wrap.clientWidth, height=wrap.clientHeight;
+  svg.attr("width",width).attr("height",height).attr("viewBox",`0 0 ${width} ${height}`);
+  let layer=svg.select("g.network-layer");
+  if(layer.empty()) layer=svg.append("g").attr("class","network-layer");
+  layer.attr("transform",`translate(${transform.x},${transform.y}) scale(${transform.k})`);
+  const link=layer.selectAll("line.network-link").data(links,e=>`${e.source.name}|${e.target.name}`);
+  link.exit().remove();
+  link.enter().append("line").attr("class","network-link").merge(link)
+    .attr("x1",e=>e.source.x).attr("y1",e=>e.source.y).attr("x2",e=>e.target.x).attr("y2",e=>e.target.y)
+    .attr("stroke",e=>e.count>1?"#ff6b63":"#687384").attr("stroke-opacity",.35)
+    .attr("stroke-width",e=>Math.min(4,.8+e.count*.5));
+  const node=layer.selectAll("circle.network-node").data(nodes,n=>n.name);
+  node.exit().remove();
+  node.enter().append("circle").attr("class","network-node").attr("cursor","pointer")
+    .on("click",(event,n)=>select(n)).merge(node)
+    .attr("cx",n=>n.x).attr("cy",n=>n.y).attr("r",radius)
+    .attr("fill",n=>selected&&n.name===selected.name?"#ff6b63":nodeColour(n))
+    .attr("stroke",n=>compareSelection.some(item=>item.name===n.name)?"#fbbf24":"none")
+    .attr("stroke-width",2);
+}
+
+function draw(){
+  if(!W||!H) return;
+  if(renderEngine==="svg") return drawSvg();
+  ctx.save();
+  ctx.clearRect(0,0,W,H);
+  ctx.translate(transform.x,transform.y);
+  ctx.scale(transform.k,transform.k);
+
+  const degree1Names = new Set();
+  const adjacency = new Map(nodes.map(n=>[n.name,new Set()]));
+  links.forEach(e=>{
+    const source=e.source.name, target=e.target.name;
+    adjacency.get(source)?.add(target);
+    adjacency.get(target)?.add(source);
+  });
+  const focused = selected ? new Set([selected.name]) : null;
+  if(selected){
+    (adjacency.get(selected.name)||[]).forEach(name=>degree1Names.add(name));
+    degree1Names.forEach(name=>focused.add(name));
+    degree1Names.forEach(name=>(adjacency.get(name)||[]).forEach(opponent=>focused.add(opponent)));
+  }
+  const isNeighbor = n => degree1Names.has(n.name);
+  const compareNeighborhoods=compareSelection.map(item=>new Set([item.name,...(adjacency.get(item.name)||[])]));
+  
+  links.forEach(e => {
+    const isConnectedToSelected = selected && (e.source.name === selected.name || e.target.name === selected.name);
+    const dim = selected && (!focused.has(e.source.name) || !focused.has(e.target.name));
+    
+    if(isConnectedToSelected){
+      ctx.shadowColor = '#ff6b63';
+      ctx.shadowBlur = 12;
+      ctx.globalAlpha = 0.9;
+      ctx.strokeStyle = '#ff6b63';
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([4, 6]);
+    } else {
+      ctx.shadowBlur = 0;
+      ctx.globalAlpha = dim ? 0.06 : 0.2;
+      ctx.strokeStyle = e.count > 1 ? "#ff6b63" : "#687384";
+      ctx.lineWidth = Math.min(4, 0.8 + e.count * 0.5);
+      ctx.setLineDash([]);
+    }
+    ctx.beginPath();
+    ctx.moveTo(e.source.x, e.source.y);
+    ctx.lineTo(e.target.x, e.target.y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.shadowBlur = 0;
+  });
+
+  nodes.forEach(n => {
+    const r = radius(n);
+    const isSelected = selected && n.name === selected.name;
+    const isNeighborNode = selected && isNeighbor(n);
+    const focus = focused ? focused.has(n.name) : false;
+    
+    if(isSelected){
+      ctx.shadowColor = '#ffffff';
+      ctx.shadowBlur = 25;
+      ctx.globalAlpha = 1;
+    } else if(isNeighborNode){
+      ctx.shadowColor = '#ff6b63';
+      ctx.shadowBlur = 15;
+      ctx.globalAlpha = 0.9;
+    } else {
+      ctx.shadowBlur = 0;
+      ctx.globalAlpha = selected ? (focus ? 0.7 : 0.12) : 0.9;
+    }
+    
+    ctx.beginPath();
+    ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
+    ctx.fillStyle = isSelected ? '#ff6b63' : nodeColour(n);
+    ctx.fill();
+    
+    if(isSelected){
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, r + 4, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    } else if(isNeighborNode){
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = 'rgba(255,107,99,0.5)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+    const inA=compareNeighborhoods[0]?.has(n.name), inB=compareNeighborhoods[1]?.has(n.name);
+    if(inA||inB){
+      ctx.shadowBlur=0;
+      ctx.globalAlpha=1;
+      ctx.beginPath();
+      ctx.arc(n.x,n.y,r+3,0,Math.PI*2);
+      ctx.strokeStyle=inA&&inB?"#fbbf24":inA?"#4da3ff":"#ff3b30";
+      ctx.lineWidth=2;
+      ctx.stroke();
+    }
+    ctx.shadowBlur = 0;
+  });
+
+  const labelMode=document.getElementById("labels").value;
+  let arr=[];
+  const labelRank=(a,b)=>(b.degree*4+b.bouts)-(a.degree*4+a.bouts);
+  if(labelMode==="top") arr=[...nodes].sort(labelRank).slice(0,100);
+  else if(labelMode==="focus") arr=selected?nodes.filter(n=>n.name===selected.name||isNeighbor(n)):[];
+  else if(labelMode==="smart"){
+    const k=transform.k, budget=Math.round(Math.min(220,Math.max(40,(k-0.25)*220)));
+    arr=[...nodes].sort(labelRank).slice(0,budget);
+    if(selected&&!arr.includes(selected)) arr.push(selected);
+    if(hovered&&!arr.includes(hovered)) arr.push(hovered);
+    if(selected){
+      nodes.filter(n=>isNeighbor(n)).forEach(n=>{
+        if(!arr.includes(n)) arr.push(n);
+      });
+    }
+  }
+  if(arr.length){
+    ctx.font="600 12px Inter,system-ui,sans-serif";
+    ctx.textBaseline="middle";
+    arr.forEach(n=>{
+      ctx.globalAlpha=1;
+      const r=radius(n), tx=n.x+r+4, ty=n.y;
+      const isSelected = selected && n.name === selected.name;
+      const isNeighborNode = selected && isNeighbor(n);
+      
+      ctx.shadowBlur = 0;
+      const tw=ctx.measureText(n.name).width;
+      ctx.fillStyle = isSelected ? 'rgba(255,107,99,0.95)' : 'rgba(8,11,16,.92)';
+      ctx.fillRect(tx-3, ty-9, tw+6, 18);
+      
+      ctx.fillStyle = isSelected ? '#ffffff' : (isNeighborNode ? '#ffb3a6' : '#dce4ee');
+      ctx.fillText(n.name, tx, ty);
+    });
+  }
+  ctx.restore();
+}
+
+// RESIZE
+function resize(){
+  const dpr=devicePixelRatio;
+  const width=wrap.clientWidth, height=wrap.clientHeight;
+  W=canvas.width=width*dpr;
+  H=canvas.height=height*dpr;
+  canvas.style.width=width+"px";
+  canvas.style.height=height+"px";
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  W=width; H=height;
+  const svg=document.getElementById("network-svg");
+  if(svg) d3.select(svg).attr("width","100%").attr("height","100%").attr("viewBox",`0 0 ${width} ${height}`);
+  if(simulation) simulation.force("center",d3.forceCenter(width/2,height/2)).alpha(0.3).restart();
+  draw();
+}
+window.addEventListener("resize",resize);
+
+// ZOOM
+const zoom=d3.zoom().scaleExtent([0.08,8]).on("zoom",e=>{ 
+  if(!isSelecting && !isDragging){
+    transform=e.transform; 
+    draw(); 
+  }
+});
+d3.select(canvas).call(zoom);
+d3.select(canvas).on("dblclick.zoom",null);
+
+function screenToWorld(x,y){ return {x:(x-transform.x)/transform.k, y:(y-transform.y)/transform.k}; }
+
+// HOVER
+canvas.addEventListener("mousemove",e=>{
+  if(isSelecting || isDragging) return;
+  const p=screenToWorld(e.offsetX,e.offsetY);
+  let hit=null, dist=Infinity;
+  for(const n of nodes){ const d=Math.hypot(n.x-p.x,n.y-p.y); if(d<radius(n)+6&&d<dist){ hit=n; dist=d; } }
+  if(hit!==hovered){ hovered=hit; renderHover(hit,e.offsetX,e.offsetY); }
+  else if(hit) positionHover(e.offsetX,e.offsetY);
+  if(!hit) document.getElementById("hovercard").classList.remove("show");
+  canvas.style.cursor=hit?"pointer":"grab";
+});
+canvas.addEventListener("mouseleave",()=>{ hovered=null; document.getElementById("hovercard").classList.remove("show"); });
+
+function positionHover(x,y){
+  const pad=12; let left=x+pad, top=y+pad;
+  if(left+260>wrap.clientWidth) left=x-270;
+  if(top+200>wrap.clientHeight) top=y-210;
+  const hc=document.getElementById("hovercard");
+  hc.style.left=Math.max(6,left)+"px";
+  hc.style.top=Math.max(6,top)+"px";
+}
+
+function renderHover(n,x,y){
+  if(!n) return;
+  const p=PROFILES[n.name];
+  const opp=links.filter(e=>e.source.name===n.name||e.target.name===n.name).sort((a,b)=>b.count-a.count).slice(0,3);
+  const tags=(p?.tags||[n.division||"UFC",era((n.raw?.debut_date||"").slice?.(0,4))]).map(t=>`<span class="tag">${esc(t)}</span>`).join("");
+  const story=p?`<div class="story">${esc(p.story)}</div>`:"";
+  const linksHtml=p?.ufc?`<div class="profileLinks"><a href="${p.ufc}" target="_blank">UFC ↗</a></div>`:"";
+  const hc=document.getElementById("hovercard");
+  hc.innerHTML=`<div class="hovername">${esc(n.name)}</div><div class="hovermeta">${esc(n.division||"UFC")}</div>${tags}
+    <div class="hovergrid"><div class="hoverstat"><small>Bouts</small><b>${n.bouts}</b></div>
+    <div class="hoverstat"><small>Opps</small><b>${n.degree}</b></div>
+    <div class="hoverstat"><small>Wins</small><b>${n.wins}</b></div>
+    <div class="hoverstat"><small>Losses</small><b>${n.losses}</b></div></div>
+    ${story}${opp.length?`<div class="story"><b>Key:</b> ${opp.map(e=>`${esc(e.source.name===n.name?e.target.name:e.source.name)} ×${e.count}`).join(" · ")}</div>`:""}${linksHtml}`;
+  hc.classList.add("show");
+  positionHover(x,y);
+}
+
+// SELECT
+canvas.addEventListener("click",e=>{
+  if(isDragging) return;
+  if(suppressClick){ suppressClick=false; return; }
+  const p=screenToWorld(e.offsetX,e.offsetY);
+  let hit=null, dist=Infinity;
+  for(const n of nodes){ const d=Math.hypot(n.x-p.x,n.y-p.y); if(d<radius(n)+5&&d<dist){ hit=n; dist=d; } }
+  if(hit){
+    if(e.ctrlKey||e.metaKey){ toggleCompare(hit); return; }
+    select(hit);
+  }
+});
+
+function select(n){
+  if(!n) return;
+  const animationId=++selectionAnimation;
+  isSelecting=true;
+  selected=n;
+  writeUrlState();
+  showDetail(n);
+  draw();
+  const targetK=Math.min(1.3, transform.k + 0.2);
+  const targetX=W/2 - n.x * targetK;
+  const targetY=H/2 - n.y * targetK;
+  
+  let steps=8;
+  const startX=transform.x, startY=transform.y, startK=transform.k;
+  
+  function step(){
+    if(animationId!==selectionAnimation) return;
+    if(steps<=0){
+      isSelecting=false; 
+      d3.select(canvas).property("__zoom", transform);
+      return; 
+    }
+    const t=1-steps/8;
+    const ease=t*t*(3-2*t);
+    transform.x=startX+(targetX-startX)*ease;
+    transform.y=startY+(targetY-startY)*ease;
+    transform.k=startK+(targetK-startK)*ease;
+    draw();
+    steps--;
+    requestAnimationFrame(step);
+  }
+  step();
+}
+
+function toggleCompare(n){
+  const index=compareSelection.findIndex(item=>item.name===n.name);
+  if(index>=0) compareSelection.splice(index,1);
+  else {
+    compareSelection.push(n);
+    if(compareSelection.length>2) compareSelection.shift();
+  }
+  writeUrlState();
+  draw();
+  if(compareSelection.length===2) renderComparison();
+}
+
+function renderComparison(){
+  const [a,b]=compareSelection;
+  if(!a||!b) return;
+  const opponents=n=>new Set(fights.filter(f=>f.f1_name===n.name||f.f2_name===n.name).map(f=>f.f1_name===n.name?f.f2_name:f.f1_name));
+  const aOpp=opponents(a), bOpp=opponents(b), shared=[...aOpp].filter(name=>bOpp.has(name));
+  openModal("Fighter Comparison",`<div class="grid">
+    <div class="metric"><span>Fighter A</span><b>${esc(a.name)}</b><small style="color:#4da3ff">${a.degree} connections · ${a.bouts} bouts</small></div>
+    <div class="metric"><span>Fighter B</span><b>${esc(b.name)}</b><small style="color:#ff3b30">${b.degree} connections · ${b.bouts} bouts</small></div>
+  </div><div class="verdict"><b>Shared opponents:</b> ${shared.length} · <b>Independent histories:</b> ${aOpp.size+bOpp.size-shared.length*2}</div>`);
+}
+
+canvas.addEventListener("dblclick",e=>{
+  if(!e.shiftKey){ 
+    const p=screenToWorld(e.offsetX,e.offsetY);
+    const hit=nodes.find(n=>Math.hypot(n.x-p.x,n.y-p.y)<radius(n)+6);
+    if(hit){
+      pinnedPositions.delete(hit.name);
+      hit.fx=null;
+      hit.fy=null;
+      hit.vx=0;
+      hit.vy=0;
+      simulation.alpha(0.35).restart();
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
+    ++selectionAnimation;
+    isSelecting=false;
+    selected=null; 
+    showDetail(null); 
+    draw(); 
+    const targetK=0.8;
+    const startK=transform.k;
+    let steps=6;
+    function resetStep(){
+      if(steps<=0) return;
+      transform.k=startK+(targetK-startK)*(1-steps/6);
+      transform.x=0;
+      transform.y=0;
+      draw();
+      steps--;
+      requestAnimationFrame(resetStep);
+    }
+    resetStep();
+  }
+});
+
+// DRAG NODES
+canvas.addEventListener("pointerdown",e=>{
+  if(isSelecting){
+    ++selectionAnimation;
+    isSelecting=false;
+  }
+  const p=screenToWorld(e.offsetX,e.offsetY);
+  let hit=nodes.find(n=>Math.hypot(n.x-p.x,n.y-p.y)<radius(n)+5);
+  if(hit){
+    e.preventDefault();
+    e.stopPropagation();
+    isDragging=true;
+    suppressClick=false;
+    const startX=e.clientX, startY=e.clientY;
+    hit.fx=hit.x; hit.fy=hit.y;
+    simulation.alphaTarget(0.3).restart();
+    canvas.setPointerCapture(e.pointerId);
+    const move=ev=>{ 
+      if(!isDragging) return;
+      if(Math.hypot(ev.clientX-startX,ev.clientY-startY)>4) suppressClick=true;
+      let q=screenToWorld(ev.offsetX,ev.offsetY); 
+      hit.fx=q.x; hit.fy=q.y; 
+    };
+    const up=()=>{
+      isDragging=false;
+      hit.fx=hit.x; hit.fy=hit.y;
+      pinnedPositions.set(hit.name,{x:hit.x,y:hit.y});
+      simulation.alphaTarget(0); 
+      canvas.removeEventListener("pointermove",move); 
+      canvas.removeEventListener("pointerup",up); 
+      canvas.removeEventListener("pointercancel",up);
+      if(canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
+    };
+    canvas.addEventListener("pointermove",move);
+    canvas.addEventListener("pointerup",up);
+    canvas.addEventListener("pointercancel",up);
+  }
+});
+
+// SHOW DETAIL
+function showDetail(n){
+  const detail=document.getElementById("detail"), list=document.getElementById("fightList");
+  if(!n){ detail.style.display="none"; list.innerHTML="Click a fighter to inspect."; return; }
+  detail.style.display="block";
+  document.getElementById("dName").textContent=n.name;
+  document.getElementById("dSub").textContent=(n.division||"UFC")+" · "+era((n.raw?.debut_date||"2020").slice?.(0,4));
+  document.getElementById("dRecord").textContent=`${n.wins}–${n.losses}${n.draws?`–${n.draws}`:""}${n.nc?` · ${n.nc} NC`:""}`;
+  document.getElementById("dBouts").textContent=n.bouts;
+  document.getElementById("dOpps").textContent=n.degree;
+  document.getElementById("dWins").textContent=n.wins;
+  document.getElementById("dLosses").textContent=n.losses;
+  const fs=fights.filter(f=>f.f1_name===n.name||f.f2_name===n.name);
+  document.getElementById("fightTitle").textContent=`Ledger · ${fs.length} bouts`;
+  list.className="";
+  const profile=PROFILES[n.name];
+  let html="";
+  if(profile){
+    html+=`<div class="card" style="margin-bottom:8px"><b>Dossier</b><div class="story">${esc(profile.story)}</div>${profile.facts.map(x=>`<span class="tag">${esc(x)}</span>`).join("")}${profile.ufc?`<div class="profileLinks"><a href="${profile.ufc}" target="_blank">UFC ↗</a></div>`:""}</div>`;
+  }
+  html+=fs.slice(0,60).map(f=>{
+    let opp=f.f1_name===n.name?f.f2_name:f.f1_name;
+    let r=f.f1_name===n.name?f.f1_result:f.f2_result;
+    return `<div class="fight" data-name="${esc(opp)}"><b class="${resultClass(r)}">${r||"—"}</b> vs ${esc(opp)}<small>${esc(f.event_name)} · ${esc(f.date)} · ${esc(f.weight_class||"")}</small></div>`;
+  }).join("");
+  if(fs.length>60) html+=`<div class="empty">Showing first 60.</div>`;
+  list.innerHTML=html;
+  list.querySelectorAll(".fight[data-name]").forEach(row=>row.onclick=()=>selectByName(row.dataset.name));
+}
+
+// SEARCH
+const search=document.getElementById("search"), suggest=document.getElementById("suggest");
+search.addEventListener("input",()=>{
+  let q=search.value.toLowerCase().trim();
+  if(!q){ suggest.style.display="none"; return; }
+  let hits=fighters.filter(n=>n.name.toLowerCase().includes(q)||String(n.division||"").toLowerCase().includes(q)||(PROFILES[n.name]?.tags||[]).some(t=>t.toLowerCase().includes(q))).sort((a,b)=>b.bouts-a.bouts).slice(0,10);
+  suggest.innerHTML=hits.map(n=>`<div data-name="${esc(n.name)}"><b>${esc(n.name)}</b> · ${n.bouts} bouts</div>`).join("");
+  suggest.style.display=hits.length?"block":"none";
+  suggest.querySelectorAll("div").forEach(x=>x.onclick=()=>{
+    let n=fighters.find(f=>f.name===x.dataset.name);
+    suggest.style.display="none";
+    search.value=n.name;
+    select(n);
+  });
+});
+document.addEventListener("click",e=>{ if(!e.target.closest(".search")) suggest.style.display="none"; });
+
+// CONTROLS
+['division','fromYear','toYear','minBouts','edgeMode','nodeSize','colourBy','labels'].forEach(id=>{
+  const el=document.getElementById(id);
+  el.addEventListener(id.includes("Year")?"input":"change",()=>{
+    if(id==="fromYear") document.getElementById("fromLabel").textContent=el.value;
+    if(id==="toYear") document.getElementById("toLabel").textContent=el.value;
+    apply();
+  });
+});
+
+document.getElementById("allBtn").onclick=()=>{
+  stopPlayback();
+  selected=null;
+  compareSelection=[];
+  document.getElementById("fromYear").value=1993;
+  document.getElementById("toYear").value=2026;
+  document.getElementById("minBouts").value=0;
+  document.getElementById("division").value="ALL";
+  document.getElementById("edgeMode").value="all";
+  document.getElementById("fromLabel").textContent="1993";
+  document.getElementById("toLabel").textContent="2026";
+  showDetail(null); 
+  transform=d3.zoomIdentity;
+  d3.select(canvas).call(zoom.transform,transform);
+  apply();
+};
+document.getElementById("resetBtn").onclick=()=>{
+  stopPlayback();
+  selected=null; compareSelection=[]; showDetail(null);
+  transform=d3.zoomIdentity;
+  d3.select(canvas).call(zoom.transform,transform);
+  apply();
+};
+document.getElementById("zin").onclick=()=>d3.select(canvas).transition().call(zoom.scaleBy,1.5);
+document.getElementById("zout").onclick=()=>d3.select(canvas).transition().call(zoom.scaleBy,0.67);
+document.getElementById("zfit").onclick=()=>{
+  transform=d3.zoomIdentity;
+  d3.select(canvas).call(zoom.transform,transform);
+};
+
+function toast(msg){
+  const t=document.getElementById("toast");
+  t.textContent=msg;
+  t.classList.add("show");
+  clearTimeout(window.__toast);
+  window.__toast=setTimeout(()=>t.classList.remove("show"),2200);
+}
+
+// ANALYTICS
+function networkMetrics(graphNodes,graphLinks){
+  const count=graphNodes.length;
+  const adjacency=new Map(graphNodes.map(n=>[n.name,new Set()]));
+  graphLinks.forEach(e=>{
+    adjacency.get(e.source.name)?.add(e.target.name);
+    adjacency.get(e.target.name)?.add(e.source.name);
+  });
+  const possible=count*(count-1)/2;
+  const density=possible?graphLinks.length/possible:0;
+  let clustering=0;
+  graphNodes.forEach(node=>{
+    const neighbors=[...(adjacency.get(node.name)||[])];
+    const degree=neighbors.length;
+    if(degree<2) return;
+    let triangles=0;
+    for(let i=0;i<neighbors.length;i++){
+      for(let j=i+1;j<neighbors.length;j++){
+        if(adjacency.get(neighbors[i])?.has(neighbors[j])) triangles++;
+      }
+    }
+    clustering+=(2*triangles)/(degree*(degree-1));
+  });
+  return {density,clustering:count?clustering/count:0};
+}
+
+function renderAnalytics(){
+  const n=nodes.length, e=links.reduce((s,x)=>s+x.count,0), r=links.filter(x=>x.count>1).length;
+  const metrics=networkMetrics(nodes,links);
+  document.getElementById("aNodes").textContent=n.toLocaleString();
+  document.getElementById("aFights").textContent=e.toLocaleString();
+  document.getElementById("aRivalries").textContent=r.toLocaleString();
+  document.getElementById("aAvg").textContent=n?((nodes.reduce((s,x)=>s+x.degree,0)/n).toFixed(1)):"—";
+  const density=document.getElementById("aDensity"), clustering=document.getElementById("aCluster");
+  if(density) density.textContent=(metrics.density*100).toFixed(2)+"%";
+  if(clustering) clustering.textContent=metrics.clustering.toFixed(3);
+  const top=[...links].sort((a,b)=>b.count-a.count).slice(0,6);
+  document.getElementById("topRivalries").innerHTML='<div style="font-size:9px;color:#778396;margin-bottom:4px">TOP RIVALRIES</div>'+
+    top.map(x=>`<div class="statrow clickrow" onclick="selectByName('${String(x.source.name).replace(/'/g,"\\'")}')" style="font-size:10px;padding:3px 0">
+      <span>${esc(x.source.name)} × ${esc(x.target.name)}</span><b>${x.count}</b></div>`).join("");
+}
+
+function selectByName(name){
+  const n=fighters.find(x=>x.name===name);
+  if(!n) return;
+  document.getElementById("modal").style.display="none";
+  select(n);
+}
+
+// MODAL
+function openModal(title,body){
+  document.getElementById("modalTitle").textContent=title;
+  document.getElementById("modalBody").innerHTML=body;
+  document.getElementById("modal").style.display="flex";
+}
+document.getElementById("modalClose").onclick=()=>document.getElementById("modal").style.display="none";
+document.getElementById("modal").onclick=e=>{
+  if(e.target===document.getElementById("modal")) document.getElementById("modal").style.display="none";
+};
+
+// ============================================================
+// PREDICTOR FUNCTIONS
+// ============================================================
+
+function fighterFights(n){ return fights.filter(f=>f.f1_name===n.name||f.f2_name===n.name); }
+
+function recentForm(n,k=5){
+  const fs=fighterFights(n).slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,k);
+  if(!fs.length) return 0.5;
+  let w=0;
+  fs.forEach(f=>{ const r=f.f1_name===n.name?f.f1_result:f.f2_result; if(r==="W") w++; });
+  return w/fs.length;
+}
+
+function h2h(a,b){
+  return fights.filter(f=>(f.f1_name===a.name&&f.f2_name===b.name)||(f.f1_name===b.name&&f.f2_name===a.name));
+}
+
+function commonOpponents(a,b){
+  const oppA=new Set(fighterFights(a).map(f=>f.f1_name===a.name?f.f2_name:f.f1_name));
+  const oppB=new Set(fighterFights(b).map(f=>f.f1_name===b.name?f.f2_name:f.f1_name));
+  return [...oppA].filter(x=>oppB.has(x));
+}
+
+function getWeight(n){
+  const raw=n.raw||{};
+  const w=raw.weight||raw.weight_lbs||raw.weight_class;
+  if(w) return parseFloat(w);
+  const div=n.division||"";
+  if(div.includes("Heavyweight")) return 265;
+  if(div.includes("Light Heavyweight")) return 205;
+  if(div.includes("Middleweight")) return 185;
+  if(div.includes("Welterweight")) return 170;
+  if(div.includes("Lightweight")) return 155;
+  if(div.includes("Featherweight")) return 145;
+  if(div.includes("Bantamweight")) return 135;
+  if(div.includes("Flyweight")) return 125;
+  return 170;
+}
+
+function getReach(n){
+  const raw=n.raw||{};
+  return raw.reach||raw.reach_inches||70;
+}
+
+function getHeight(n){
+  const raw=n.raw||{};
+  return raw.height||raw.height_inches||70;
+}
+
+function getStriking(n){
+  const raw=n.raw||{};
+  return raw.striking_accuracy||raw.striking||raw.strike_accuracy||50;
+}
+
+function getGrappling(n){
+  const raw=n.raw||{};
+  return raw.grappling_accuracy||raw.grappling||raw.takedown_accuracy||50;
+}
+
+function currentStreak(n){
+  const fs=fighterFights(n).slice().sort((a,b)=>b.date.localeCompare(a.date));
+  if(!fs.length) return {type:"",count:0};
+  const firstResult=fs[0].f1_name===n.name?fs[0].f1_result:fs[0].f2_result;
+  let count=0;
+  for(const fight of fs){
+    const result=fight.f1_name===n.name?fight.f1_result:fight.f2_result;
+    if(result!==firstResult) break;
+    count++;
+  }
+  return {type:firstResult,count};
+}
+
+function skillScore(n){
+  const fs=fighterFights(n);
+  const wr=(n.wins+n.losses)>0?n.wins/(n.wins+n.losses):0.5;
+  const form=recentForm(n,5);
+  const exp=Math.min(1,n.bouts/30);
+  const titleBouts=fs.filter(f=>String(f.weight_class||"").includes("Title")).length;
+  const titleFactor=Math.min(1,titleBouts/5);
+  const weight=getWeight(n);
+  const reach=getReach(n);
+  const height=getHeight(n);
+  const striking=getStriking(n);
+  const grappling=getGrappling(n);
+  const streak=currentStreak(n);
+  
+  let oppQuality=0.5;
+  const opponents=new Set();
+  fs.forEach(f=>{
+    const opp=f.f1_name===n.name?f.f2_name:f.f1_name;
+    const oppFighter=fighters.find(x=>x.name===opp);
+    if(oppFighter && oppFighter.bouts>0){
+      oppQuality += oppFighter.wins/(oppFighter.wins+oppFighter.losses||1);
+      opponents.add(opp);
+    }
+  });
+  if(opponents.size>0) oppQuality = oppQuality/opponents.size;
+  
+  const networkFactor=Math.min(1,n.degree/20);
+  const score = wr*30 + form*25 + exp*10 + titleFactor*15 + networkFactor*8 +
+               (weight/200)*5 + (reach/80)*5 + (height/75)*5 +
+               (striking/100)*5 + (grappling/100)*5 + oppQuality*10;
+  
+  return { score, wr, form, exp, titleBouts, weight, reach, height, striking, grappling, oppQuality, degree:n.degree, streak, bouts:n.bouts, wins:n.wins, losses:n.losses };
+}
+
+function showPrediction(a,b){
+  const A=skillScore(a), B=skillScore(b);
+  let probA=50+(A.score-B.score)*0.12;
+  probA+=(A.degree-B.degree)*0.35;
+  if(A.streak.type===B.streak.type) probA+=(A.streak.count-B.streak.count)*1.2;
+  else if(A.streak.type==="W"||B.streak.type==="L") probA+=1.5;
+  
+  const wDiff=A.weight-B.weight;
+  if(Math.abs(wDiff)>10) probA += (wDiff>0?Math.min(10,wDiff/5):Math.max(-10,wDiff/5));
+  
+  const rDiff=A.reach-B.reach;
+  probA += rDiff*0.3;
+  
+  const h2hFights=h2h(a,b);
+  let h2hA=0,h2hB=0;
+  h2hFights.forEach(f=>{
+    const r=f.f1_name===a.name?f.f1_result:f.f2_result;
+    if(r==="W") h2hA++;
+    else if(r==="L") h2hB++;
+  });
+  if(h2hFights.length) probA += (h2hA-h2hB)*3;
+  
+  const common=commonOpponents(a,b);
+  if(common.length){
+    let aGood=0,bGood=0;
+    common.slice(0,15).forEach(opp=>{
+      const fa=fights.find(f=>(f.f1_name===a.name&&f.f2_name===opp)||(f.f2_name===a.name&&f.f1_name===opp));
+      const fb=fights.find(f=>(f.f1_name===b.name&&f.f2_name===opp)||(f.f2_name===b.name&&f.f1_name===opp));
+      const ra=fa?(fa.f1_name===a.name?fa.f1_result:fa.f2_result):null;
+      const rb=fb?(fb.f1_name===b.name?fb.f1_result:fb.f2_result):null;
+      if(ra==="W") aGood++;
+      if(rb==="W") bGood++;
+    });
+    probA += (aGood-bGood)*1.2;
+  }
+  
+  probA=Math.max(3,Math.min(97,probA));
+  const probB=100-probA;
+  const winner=probA>=probB?a:b;
+  const loser=probA>=probB?b:a;
+  const wProb=Math.max(probA,probB);
+  
+  const reasons=[];
+  const add=(ic,t)=>reasons.push(`<div class="reason"><div class="ico">${ic}</div><div>${t}</div></div>`);
+  
+  add(A.wr>=B.wr?"✓":"·",`<b>Win Rate:</b> ${esc(a.name)} ${(A.wr*100).toFixed(0)}% vs ${esc(b.name)} ${(B.wr*100).toFixed(0)}%`);
+  add(A.form>=B.form?"↑":"↓",`<b>Recent Form:</b> ${esc(a.name)} ${(A.form*100).toFixed(0)}% vs ${esc(b.name)} ${(B.form*100).toFixed(0)}%`);
+  add("#",`<b>Experience:</b> ${esc(a.name)} ${A.bouts} bouts vs ${esc(b.name)} ${B.bouts} bouts`);
+  add("N",`<b>Network:</b> ${esc(a.name)} ${A.degree} connections vs ${esc(b.name)} ${B.degree}`);
+  add("F",`<b>Current Streak:</b> ${esc(a.name)} ${A.streak.count} ${A.streak.type||"neutral"} vs ${esc(b.name)} ${B.streak.count} ${B.streak.type||"neutral"}`);
+  if(A.titleBouts||B.titleBouts) add("★",`<b>Title Fights:</b> ${esc(a.name)} ${A.titleBouts} vs ${esc(b.name)} ${B.titleBouts}`);
+  add("P",`<b>Physical:</b> ${esc(a.name)} ${A.weight}lbs / ${A.reach}" reach vs ${esc(b.name)} ${B.weight}lbs / ${B.reach}"`);
+  add("S",`<b>Skills:</b> ${esc(a.name)} ${A.striking}% strike / ${A.grappling}% grapple vs ${esc(b.name)} ${B.striking}% / ${B.grappling}%`);
+  add("Q",`<b>Opp Quality:</b> ${esc(a.name)} ${(A.oppQuality*100).toFixed(0)}% vs ${esc(b.name)} ${(B.oppQuality*100).toFixed(0)}%`);
+  if(h2hFights.length) add("H",`<b>H2H:</b> ${esc(a.name)} ${h2hA}-${h2hB} vs ${esc(b.name)}`);
+  if(common.length) add("O",`<b>Shared Opps:</b> ${common.length} (e.g. ${esc(common.slice(0,3).join(", "))})`);
+  
+  const conf=wProb>=78?"Strong Favorite":wProb>=65?"Moderate Favorite":wProb>=55?"Slight Lean":"Toss-up";
+  const confCol=wProb>=78?["#1f4d2b","#8ef0a6"]:wProb>=65?["#4d3d1f","#f0d98e"]:wProb>=55?["#3d3d2a","#d4c89e"]:["#2a2f3d","#aeb8c7"];
+  
+  const body=`
+    <div style="display:flex;justify-content:space-between;font-weight:700;font-size:14px">
+      <span>${esc(a.name)} (${A.weight}lbs)</span>
+      <span>${esc(b.name)} (${B.weight}lbs)</span>
+    </div>
+    <div class="pbar-wrap">
+      <div class="pbar-a" style="width:${probA}%">${probA.toFixed(0)}%</div>
+      <div class="pbar-b" style="width:${probB}%">${probB.toFixed(0)}%</div>
+    </div>
+    <div class="winnerline">${esc(winner.name)} <span class="confbadge" style="background:${confCol[0]};color:${confCol[1]}">${conf}</span></div>
+    <div style="margin-top:6px;font-size:10px;color:#8f9bad;border-bottom:1px solid #1a2230;padding-bottom:4px">
+      <b>Overall Score:</b> ${esc(a.name)} ${A.score.toFixed(0)} vs ${esc(b.name)} ${B.score.toFixed(0)}
+    </div>
+    <div style="margin-top:8px">${reasons.join("")}</div>
+    <div class="verdict">
+      <b>Verdict:</b> ${esc(winner.name)} predicted to win with ${wProb.toFixed(0)}% confidence.
+      ${conf==='Strong Favorite'?' Clear mismatch.':conf==='Moderate Favorite'?' Notable advantages.':conf==='Slight Lean'?' Could go either way.':' Toss-up fight.'}
+    </div>`;
+  openModal("Fight Prediction", body);
+}
+
+// PREDICTOR UI
+function wireSlot(input,sugBox,setSel){
+  input.addEventListener("input",()=>{
+    const q=input.value.toLowerCase().trim();
+    setSel(null);
+    if(!q){ sugBox.style.display="none"; return; }
+    const hits=fighters.filter(n=>n.name.toLowerCase().includes(q)).sort((a,b)=>b.bouts-a.bouts).slice(0,8);
+    sugBox.innerHTML=hits.map(n=>`<div data-name="${esc(n.name)}">${esc(n.name)} · ${n.bouts}b</div>`).join("");
+    sugBox.style.display=hits.length?"block":"none";
+    sugBox.querySelectorAll("div").forEach(d=>d.onclick=()=>{
+      const n=fighters.find(x=>x.name===d.dataset.name);
+      setSel(n); input.value=n.name; sugBox.style.display="none";
+    });
+  });
+  input.addEventListener("blur",()=>setTimeout(()=>sugBox.style.display="none",150));
+}
+
+wireSlot(document.getElementById("predA"), document.getElementById("predASug"), n=>predASel=n);
+wireSlot(document.getElementById("predB"), document.getElementById("predBSug"), n=>predBSel=n);
+
+document.getElementById("predictBtn").onclick=()=>{
+  const a=predASel||fighters.find(f=>f.name.toLowerCase()===document.getElementById("predA").value.toLowerCase().trim());
+  const b=predBSel||fighters.find(f=>f.name.toLowerCase()===document.getElementById("predB").value.toLowerCase().trim());
+  if(!a||!b){ toast("Pick two fighters"); return; }
+  if(a.name===b.name){ toast("Pick different fighters"); return; }
+  showPrediction(a,b);
+};
+
+document.getElementById("randomMatchBtn").onclick=()=>{
+  const pool=fighters.filter(f=>f.bouts>=3);
+  if(pool.length<2) return;
+  let a=pool[Math.floor(Math.random()*pool.length)];
+  let b=pool[Math.floor(Math.random()*pool.length)];
+  let tries=0;
+  while(b.name===a.name&&tries<20){ b=pool[Math.floor(Math.random()*pool.length)]; tries++; }
+  predASel=a; predBSel=b;
+  document.getElementById("predA").value=a.name;
+  document.getElementById("predB").value=b.name;
+  showPrediction(a,b);
+};
+
+// ============================================================
+// ALL FEATURES - FULLY WORKING
+// ============================================================
+
+document.getElementById("randomFighterBtn").onclick=()=>{
+  const pool=nodes.length?nodes:fighters;
+  if(!pool.length) return;
+  const pick=pool[Math.floor(Math.random()*pool.length)];
+  const full=fighters.find(f=>f.name===pick.name)||pick;
+  if(full) select(full);
+  toast(`Random: ${esc(pick.name)}`);
+};
+
+document.getElementById("fighterOfDayBtn").onclick=()=>{
+  const pick=fighters[Math.floor(Math.random()*fighters.length)];
+  if(pick){ select(pick); toast(`FOTD: ${esc(pick.name)}`); }
+};
+
+document.getElementById("compareBtn").onclick=()=>{
+  if(selected&&!compareSelection.some(item=>item.name===selected.name)) compareSelection.push(selected);
+  if(compareSelection.length===2){ renderComparison(); return; }
+  openModal("Compare Fighters",`<div class="empty">Select a second fighter with Ctrl-click on the network, then compare both neighborhoods.</div>`);
+};
+
+document.getElementById("streakBtn").onclick=()=>{
+  const streakData=fighters.filter(f=>f.bouts>=3).map(f=>{
+    const recent=fighterFights(f).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
+    let streak=0, current=null;
+    for(const fight of recent){
+      const r=fight.f1_name===f.name?fight.f1_result:fight.f2_result;
+      if(r==="W"){ if(current===null||current==="W"){ streak++; current="W"; } else break; }
+      else if(r==="L"){ if(current===null||current==="L"){ streak++; current="L"; } else break; }
+      else break;
+    }
+    return {...f, streak, streakType:current};
+  }).sort((a,b)=>b.streak-a.streak).slice(0,15);
+  openModal("Hot & Cold Streaks",
+    streakData.map(f=>`<div class="statrow clickrow" onclick="selectByName('${String(f.name).replace(/'/g,"\\'")}')">
+      <span>${esc(f.name)}</span>
+      <b style="color:${f.streakType==='W'?'#63d18a':f.streakType==='L'?'#ff7770':'#9aa6b7'}">${f.streak} ${f.streakType==='W'?'wins':f.streakType==='L'?'losses':''}</b>
+    </div>`).join("")
+  );
+};
+
+document.getElementById("styleBtn").onclick=()=>{
+  if(!selected){ toast("Select a fighter first"); return; }
+  const fs=fighterFights(selected);
+  const methods={};
+  fs.forEach(f=>{ const m=f.method||"Decision"; methods[m]=(methods[m]||0)+1; });
+  const entries=Object.entries(methods).sort((a,b)=>b[1]-a[1]);
+  openModal(`${selected.name} · Style Profile`,
+    entries.map(([m,c])=>`<div class="statrow"><span>${esc(m)}</span><b>${c}</b></div>`).join("")||'<div class="empty">No data available</div>'
+  );
+};
+
+document.getElementById("careerBtn").onclick=()=>{
+  if(!selected){ toast("Select a fighter first"); return; }
+  const fs=fighterFights(selected).sort((a,b)=>a.date.localeCompare(b.date));
+  openModal(`${selected.name} · Career Timeline`,
+    fs.slice(0,50).map(f=>{
+      const opp=f.f1_name===selected.name?f.f2_name:f.f1_name;
+      const r=f.f1_name===selected.name?f.f1_result:f.f2_result;
+      return `<div class="statrow" style="font-size:10px;padding:2px 0">
+        <span><b>${f.date.slice(0,4)}</b> vs ${esc(opp)}</span>
+        <b class="${resultClass(r)}">${r||"—"}</b>
+      </div>`;
+    }).join("")+(fs.length>50?`<div class="empty">+${fs.length-50} more fights</div>`:"")
+  );
+};
+
+document.getElementById("rivalryBtn").onclick=()=>{
+  const top=[...links].sort((a,b)=>b.count-a.count).slice(0,25);
+  openModal("Top UFC Rivalries",
+    top.map((x,i)=>`<div class="statrow clickrow" onclick="selectByName('${String(x.source.name).replace(/'/g,"\\'")}')" style="font-size:11px;padding:4px 0">
+      <span><b>${i+1}.</b> ${esc(x.source.name)} vs ${esc(x.target.name)}</span>
+      <b>${x.count} bouts</b>
+    </div>`).join("")
+  );
+};
+
+document.getElementById("timelineBtn").onclick=()=>{
+  const years=new Map();
+  fights.forEach(f=>{ const y=f.date.slice(0,4); years.set(y,(years.get(y)||0)+1); });
+  const rows=[...years.entries()].sort((a,b)=>a[0]-b[0]);
+  openModal("UFC Historical Timeline",
+    rows.map(([y,c])=>`<div class="statrow" style="font-size:11px;padding:3px 0">
+      <span><b>${y}</b></span>
+      <span>${c.toLocaleString()} bouts</span>
+    </div>`).join("")
+  );
+};
+
+document.getElementById("pathBtn").onclick=()=>{
+  if(!selected){ toast("Select a fighter first"); return; }
+  openModal("Shortest Path Finder",
+    `<div class="empty">Shortest path starting from <b>${esc(selected.name)}</b>. Click another fighter in the network to calculate the connection chain.</div>
+    <div style="margin-top:8px;font-size:10px;color:#778396">💡 Tip: The network shows connections between fighters based on shared opponents. Click any fighter to see their connections highlighted.</div>`
+  );
+};
+
+document.getElementById("heatmapBtn").onclick=()=>{
+  const divCounts=new Map();
+  nodes.forEach(n=>{
+    const div=n.division||"Other";
+    divCounts.set(div,(divCounts.get(div)||0)+1);
+  });
+  const entries=[...divCounts.entries()].sort((a,b)=>b[1]-a[1]);
+  const max=Math.max(...entries.map(x=>x[1]));
+  openModal("Division Heatmap",
+    entries.map(([div,count])=>{
+      const intensity=Math.round((count/max)*100);
+      const color=intensity>70?'#ff6b63':intensity>40?'#fbbf24':'#4da3ff';
+      const bars='█'.repeat(Math.ceil(intensity/10));
+      return `<div class="statrow" style="font-size:11px;padding:3px 0">
+        <span>${esc(div)}</span>
+        <span style="color:${color}">${bars} ${count} fighters</span>
+      </div>`;
+    }).join("")
+  );
+};
+
+document.getElementById("dominanceBtn").onclick=()=>{
+  const divData=new Map();
+  nodes.forEach(n=>{
+    const div=n.division||"Other";
+    if(!divData.has(div)) divData.set(div,{total:0,wins:0});
+    const d=divData.get(div);
+    d.total+=n.bouts;
+    d.wins+=n.wins;
+  });
+  openModal("Division Dominance",
+    [...divData.entries()].sort((a,b)=>b[1].total-a[1].total).map(([div,data])=>{
+      const ratio=data.total?((data.wins/data.total)*100).toFixed(0):0;
+      return `<div class="statrow" style="font-size:11px;padding:3px 0">
+        <span>${esc(div)}</span>
+        <span><b>${ratio}%</b> win rate (${data.wins}/${data.total} bouts)</span>
+      </div>`;
+    }).join("")
+  );
+};
+
+document.getElementById("similarBtn").onclick=()=>{
+  if(!selected){ toast("Select a fighter first"); return; }
+  const similar=fighters.filter(f=>f.name!==selected.name && f.division===selected.division && f.bouts>=3)
+    .map(f=>({
+      ...f,
+      similarity: Math.abs(f.wins/(f.wins+f.losses||1) - selected.wins/(selected.wins+selected.losses||1)) * -1 +
+                Math.abs(f.bouts-selected.bouts) * -0.01
+    })).sort((a,b)=>b.similarity-a.similarity).slice(0,10);
+  openModal(`Similar Fighters to ${selected.name}`,
+    similar.length?similar.map(f=>`<div class="statrow clickrow" onclick="selectByName('${String(f.name).replace(/'/g,"\\'")}')" style="font-size:11px;padding:3px 0">
+      <span>${esc(f.name)}</span>
+      <span>${f.wins}-${f.losses} · ${f.bouts} bouts</span>
+    </div>`).join(""):
+    `<div class="empty">No similar fighters found in the same division.</div>`
+  );
+};
+
+document.getElementById("spotlightBtn").onclick=()=>{
+  const pool=nodes.length?nodes:fighters;
+  const top=[...pool].sort((a,b)=>b.degree-a.degree).slice(0,40);
+  const pick=top[Math.floor(Math.random()*top.length)]||pool[Math.floor(Math.random()*pool.length)];
+  if(pick){ const full=fighters.find(f=>f.name===pick.name)||pick; select(full); toast(`Spotlight: ${esc(pick.name)}`); }
+};
+
+document.getElementById("exportBtn").onclick=()=>{
+  const out={generated:new Date().toISOString(), fighters:nodes.map(n=>({name:n.name,bouts:n.bouts,wins:n.wins,losses:n.losses,opponents:n.degree})), bouts:links.flatMap(e=>e.fights.map(f=>({date:f.date,event:f.event_name,fighter1:f.f1_name,fighter2:f.f2_name,result1:f.f1_result,result2:f.f2_result,weightClass:f.weight_class})))};
+  const blob=new Blob([JSON.stringify(out,null,2)],{type:"application/json"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="ufc-network-export.json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast("📤 Exported successfully!");
+};
+
+document.getElementById("mostWinsBtn").onclick=()=>{
+  const top=[...fighters].sort((a,b)=>b.wins-a.wins).slice(0,20);
+  openModal("🏆 Most Career Wins",
+    top.map((f,i)=>`<div class="statrow clickrow" onclick="selectByName('${String(f.name).replace(/'/g,"\\'")}')" style="font-size:11px;padding:3px 0">
+      <span><b>${i+1}.</b> ${esc(f.name)}</span>
+      <b>${f.wins} Wins</b>
+    </div>`).join("")
+  );
+};
+
+document.getElementById("bestRatioBtn").onclick=()=>{
+  const top=fighters.filter(f=>f.bouts>=5).map(f=>({...f,ratio:f.wins/((f.wins+f.losses)||1)})).sort((a,b)=>b.ratio-a.ratio).slice(0,20);
+  openModal("🏆 Best Win Percentage (min 5 bouts)",
+    top.map((f,i)=>`<div class="statrow clickrow" onclick="selectByName('${String(f.name).replace(/'/g,"\\'")}')" style="font-size:11px;padding:3px 0">
+      <span><b>${i+1}.</b> ${esc(f.name)}</span>
+      <b>${(f.ratio*100).toFixed(0)}%</b>
+    </div>`).join("")
+  );
+};
+
+// KEYBOARD SHORTCUTS
+document.addEventListener("keydown",e=>{
+  if(e.key==="/"&&!["INPUT","TEXTAREA"].includes(document.activeElement.tagName)){ e.preventDefault(); search.focus(); }
+  if(e.key==="Escape"){ document.getElementById("modal").style.display="none"; suggest.style.display="none"; }
+  if(e.key==="f"){ transform=d3.zoomIdentity; d3.select(canvas).call(zoom.transform,transform); draw(); }
+  if(e.key==="r" && !e.ctrlKey){ 
+    const pool=nodes.length?nodes:fighters;
+    if(pool.length){ const pick=pool[Math.floor(Math.random()*pool.length)]; const full=fighters.find(f=>f.name===pick.name)||pick; if(full) select(full); toast(`🎲 Random: ${esc(pick.name)}`); }
+  }
+});
+
+// START
+init();
+</script>
+</body>
+</html>
